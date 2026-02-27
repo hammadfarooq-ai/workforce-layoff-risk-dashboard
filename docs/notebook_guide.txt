@@ -1,0 +1,109 @@
+================================================================================
+NOTEBOOK GUIDE — global_layoff_intelligence.ipynb
+================================================================================
+
+This document walks through the notebook section by section. Run cells in order
+from top to bottom for correct results.
+
+--------------------------------------------------------------------------------
+OPENING & SETUP
+--------------------------------------------------------------------------------
+  • Title and feature list (markdown): Overview of the project and capabilities.
+  • Install & imports (code):
+      - Installs: pandas, seaborn, matplotlib, scikit-learn, plotly
+      - Imports: pandas, numpy, seaborn, matplotlib, sklearn components,
+        plotly.express, plotly.graph_objects, make_subplots
+      - Sets PLOTLY_TEMPLATE = "plotly_white" and default figure styling.
+  Run this cell first so that go, make_subplots, and PLOTLY_TEMPLATE are defined.
+
+--------------------------------------------------------------------------------
+1. LOAD AND CLEAN DATA
+--------------------------------------------------------------------------------
+  • Load CSV: Reads data/layoffs.csv into df_raw, prints shape.
+  • Clean: Converts total_laid_off, percentage_laid_off, funds_raised to numeric;
+    fills NaN with 0; parses date; adds year and month; drops duplicates by
+    (company, country, industry, date). Result is DataFrame df used everywhere else.
+
+--------------------------------------------------------------------------------
+2. CREATE RISK CATEGORIES (HIGH / MEDIUM / LOW)
+--------------------------------------------------------------------------------
+  • Defines label_risk(row) using percentage_laid_off:
+      High: >50%, Medium: 20–50%, Low: <20%.
+  • Adds df["risk_level"] and shows value_counts().
+
+--------------------------------------------------------------------------------
+3. KEY METRICS (KPI CARDS)
+--------------------------------------------------------------------------------
+  • Computes: total layoffs, unique companies, countries, industries; top country
+    and top industry by total layoffs (and their layoff counts).
+  • Uses Plotly make_subplots with go.Indicator to show a 2x3 grid of KPI cards.
+  • Title: "Key Metrics at a Glance".
+
+--------------------------------------------------------------------------------
+4. RISK DISTRIBUTION (DONUT CHART)
+--------------------------------------------------------------------------------
+  • risk_counts = value_counts of risk_level, reindexed to Low, Medium, High.
+  • Plotly go.Pie with hole=0.55 (donut), custom colors, label+percent.
+  • Title: "Risk Level Distribution".
+
+--------------------------------------------------------------------------------
+5. TOP COUNTRIES & TOP INDUSTRIES (BAR CHARTS)
+--------------------------------------------------------------------------------
+  • Two Seaborn bar charts (side by side or sequential): top 10 countries and
+    top 10 industries by total_laid_off, with value labels on bars.
+
+--------------------------------------------------------------------------------
+6. TIME SERIES & SCATTER
+--------------------------------------------------------------------------------
+  • Time series: Layoffs over time (Plotly line chart with range slider).
+  • Scatter: Funding (funds_raised) vs total layoffs, bubble size by layoffs,
+    colored by industry (Plotly).
+
+--------------------------------------------------------------------------------
+7. TOP 10 COMPANIES TABLE
+--------------------------------------------------------------------------------
+  • Aggregates by (company, industry, country), sums total_laid_off, takes
+    top 10. Displays as styled table with gradient on "Total Laid Off" column.
+
+--------------------------------------------------------------------------------
+8. MACHINE LEARNING — TRAIN MODELS
+--------------------------------------------------------------------------------
+  • Features: industry, country (categorical), funds_raised (numeric).
+  • Target: risk_level (Low, Medium, High).
+  • Preprocessing: ColumnTransformer with OneHotEncoder for industry/country,
+    passthrough for funds_raised.
+  • Models: Logistic Regression and Random Forest pipelines.
+  • Train/test split; fit both; print classification_report for each; choose
+    best by accuracy; set best_model, best_preds, best_name.
+
+--------------------------------------------------------------------------------
+9. FEATURE IMPORTANCE (RANDOM FOREST)
+--------------------------------------------------------------------------------
+  • If best model has feature_importances_ (e.g. Random Forest), gets feature
+    names from the preprocessor and plots top 20 feature importances (horizontal
+    bar chart). Otherwise prints a note that importance is for RF only.
+
+--------------------------------------------------------------------------------
+10. CONFUSION MATRIX
+--------------------------------------------------------------------------------
+  • Seaborn heatmap of confusion matrix for best_model on test set (labels:
+    Low, Medium, High). Title includes best_name.
+
+--------------------------------------------------------------------------------
+11. PREDICT RISK FOR NEW INPUT
+--------------------------------------------------------------------------------
+  • Defines predict_risk(model, industry, country, funds_raised): builds one-row
+    DataFrame, predicts risk_level, optionally returns P(High) from predict_proba.
+  • Example: uses mode industry, mode country, median funds_raised from df.
+  • Displays result in a styled HTML "Risk Prediction" card (inputs + predicted
+    risk with color and P(High risk)).
+
+--------------------------------------------------------------------------------
+TIPS
+--------------------------------------------------------------------------------
+  • Always run the imports cell before any chart or ML cell to avoid NameError
+    (go, make_subplots, PLOTLY_TEMPLATE).
+  • Path to CSV is relative to the notebook: data/layoffs.csv. Run notebook
+    from project root or adjust csv_path if needed.
+  • To try different predictions, change example_industry, example_country,
+    and example_funds in the prediction cell and re-run.

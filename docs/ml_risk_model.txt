@@ -1,0 +1,81 @@
+================================================================================
+ML RISK MODEL — LAYOFF RISK CLASSIFICATION
+================================================================================
+
+OBJECTIVE
+---------
+Predict the risk_level of a layoff event (or company profile) into one of three
+classes: Low, Medium, or High. Risk is derived from percentage_laid_off in the
+training data (High: >50%, Medium: 20–50%, Low: <20%).
+
+TARGET VARIABLE
+---------------
+  • risk_level: categorical, values "Low", "Medium", "High".
+  • Created in the notebook from percentage_laid_off (see "Create Risk Categories").
+
+FEATURES
+--------
+  • industry — categorical (one-hot encoded).
+  • country — categorical (one-hot encoded).
+  • funds_raised — numeric (used as-is after fillna(0)).
+
+No other columns (e.g. date, total_laid_off, location, stage) are used as
+features in the current pipeline.
+
+PREPROCESSING
+-------------
+  • ColumnTransformer:
+      - "cat": OneHotEncoder on ["industry", "country"] (handles unseen
+        categories via encoding options in sklearn).
+      - "num" or passthrough: funds_raised.
+  • No explicit scaling in the current notebook (Logistic Regression may
+    benefit from scaling; Random Forest is scale-invariant).
+
+MODELS
+------
+  1. Logistic Regression
+     - Pipeline: preprocessor + LogisticRegression(max_iter=1000, multi_class="auto").
+     - Outputs class and, via predict_proba, P(High) etc.
+
+  2. Random Forest
+     - Pipeline: same preprocessor + RandomForestClassifier(n_estimators=300,
+       random_state=42, n_jobs=-1).
+     - Outputs class and predict_proba; supports feature_importances_.
+
+TRAINING & EVALUATION
+---------------------
+  • Train/test split (default 80/20 or as set in the notebook).
+  • Both models trained on the same split.
+  • Classification report (precision, recall, F1) per class and overall;
+    best model selected by accuracy.
+  • Confusion matrix for the best model (Low/Medium/High).
+  • Optional: feature importance plot when best model is Random Forest.
+
+PREDICTION API (IN NOTEBOOK)
+----------------------------
+  predict_risk(model, industry, country, funds_raised)
+    • Inputs: fitted pipeline (best_model), industry string, country string,
+      funds_raised float.
+    • Returns: (predicted_label, P(High)).
+    • Used by the styled HTML "Risk Prediction" card.
+
+LIMITATIONS & CAVEATS
+---------------------
+  • Model learns from historical layoff events; may not generalize to
+    companies/industries with few or no examples.
+  • funds_raised is often 0 or sparse; impact on performance may be limited.
+  • No temporal split (train/test is random); for production, consider
+    time-based split to avoid leakage.
+  • Class imbalance (e.g. many Low, fewer High) may affect metrics; consider
+    class_weight or resampling if needed.
+  • Feature importance is only plotted for Random Forest; Logistic
+    Regression coefficients could be added for interpretability.
+
+EXTENSIONS
+----------
+  • Add more features (e.g. stage, year, or aggregated company history).
+  • Try other classifiers (e.g. Gradient Boosting, XGBoost).
+  • Add scaling (StandardScaler) for Logistic Regression.
+  • Use time-based or company-based split for evaluation.
+  • Calibrate probabilities (e.g. CalibratedClassifierCV) if using P(High) for
+    decision-making.

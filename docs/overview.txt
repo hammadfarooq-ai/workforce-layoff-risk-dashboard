@@ -1,0 +1,39 @@
+================================================================================
+GLOBAL LAYOFF INTELLIGENCE PLATFORM — PROJECT OVERVIEW
+================================================================================
+
+PURPOSE
+-------
+This project is a single-notebook analytics and machine-learning workspace for
+exploring global layoff data. It provides:
+
+  • Descriptive analytics and visualizations (KPIs, risk distribution, trends)
+  • Machine-learning models that predict layoff risk level (Low / Medium / High)
+  • An interactive risk-prediction card for new company profiles
+
+There is no backend or database; everything runs from the Jupyter notebook
+using the CSV file: data/layoffs.csv.
+
+TARGET USERS
+------------
+  • Analysts exploring layoff patterns by country, industry, and time
+  • Data scientists prototyping risk-prediction models
+  • Anyone who wants a self-contained, reproducible layoff analytics environment
+
+KEY DELIVERABLES
+----------------
+  1. global_layoff_intelligence.ipynb — main notebook (EDA, ML, prediction)
+  2. data/layoffs.csv — input dataset
+  3. requirements.txt — Python dependencies
+  4. docs/ — project documentation (this folder)
+
+TECH STACK
+----------
+  • Python 3.x
+  • pandas, numpy — data handling
+  • seaborn, matplotlib — static charts
+  • plotly — interactive charts and KPI indicators
+  • scikit-learn — preprocessing, Logistic Regression, Random Forest
+  • Jupyter — notebook execution
+
+For full setup and usage, see README.md in the project root.

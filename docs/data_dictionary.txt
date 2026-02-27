@@ -1,0 +1,103 @@
+================================================================================
+LAYOFFS DATASET — DATA DICTIONARY (data/layoffs.csv)
+================================================================================
+
+Source file: data/layoffs.csv
+Encoding: UTF-8 (typical). Headers in first row.
+
+--------------------------------------------------------------------------------
+COLUMNS (as in raw CSV)
+--------------------------------------------------------------------------------
+
+company
+  Type: string
+  Description: Name of the company that conducted the layoff.
+  Example: "Livspace", "Lucid Motors"
+
+location
+  Type: string
+  Description: Geographic location or city/region of the layoff event.
+  Example: "Bengaluru, Non-U.S.", "SF Bay Area", "Boston"
+  Note: May be empty in some rows.
+
+total_laid_off
+  Type: numeric (float in cleaned notebook)
+  Description: Number of employees laid off in this event.
+  Example: 1000.0, 500.0
+  Note: Can be missing (NaN); notebook fills with 0 for analysis.
+
+date
+  Type: date (parsed in notebook as datetime)
+  Description: Date of the layoff event or announcement.
+  Format in CSV: e.g. M/D/YYYY (2/20/2026).
+  Note: Notebook parses to datetime and derives year, month.
+
+percentage_laid_off
+  Type: numeric (float in cleaned notebook)
+  Description: Fraction of workforce laid off (0–1 scale in data; notebook may use 0–100 for display).
+  Example: 0.12 (12%)
+  Note: Used to create risk_level (High >50%, Medium 20–50%, Low <20%).
+
+industry
+  Type: string (categorical)
+  Description: Industry or sector of the company.
+  Example: "Consumer", "Transportation", "Security", "Hardware"
+  Note: Used in ML as a categorical feature (one-hot encoded).
+
+source
+  Type: string (URL or text)
+  Description: Source URL or reference for the layoff report.
+  Example: https://inc42.com/...
+  Note: Not used in modeling in the current notebook.
+
+stage
+  Type: string
+  Description: Company stage (e.g. funding stage or public status).
+  Example: "Series F", "Post-IPO", "Acquired", "Unknown"
+  Note: Not used in the current ML pipeline.
+
+funds_raised
+  Type: numeric (float in cleaned notebook)
+  Description: Total funds raised by the company (e.g. in millions or as reported).
+  Example: 482, 8300, 1700
+  Note: Missing values filled with 0. Used as a numeric feature in ML.
+
+country
+  Type: string (categorical)
+  Description: Country where the layoff is attributed or company is based.
+  Example: "India", "United States", "Israel"
+  Note: Used in ML as a categorical feature (one-hot encoded).
+
+date_added
+  Type: string or date
+  Description: When the record was added to the dataset.
+  Note: Not used in the current notebook analytics or ML.
+
+--------------------------------------------------------------------------------
+ENGINEERED COLUMNS (created in notebook)
+--------------------------------------------------------------------------------
+
+year
+  Type: integer
+  Description: Year extracted from date. Used for time-series and filtering.
+
+month
+  Type: integer (1–12)
+  Description: Month extracted from date. Used for time-series.
+
+risk_level
+  Type: categorical string
+  Values: "Low", "Medium", "High"
+  Definition:
+    • High: percentage_laid_off > 50%
+    • Medium: 20% <= percentage_laid_off <= 50%
+    • Low: percentage_laid_off < 20%
+  Note: This is the target variable for the ML classification models.
+
+--------------------------------------------------------------------------------
+USAGE IN NOTEBOOK
+--------------------------------------------------------------------------------
+  • Cleaning: total_laid_off, percentage_laid_off, funds_raised coerced to numeric; NaNs filled.
+  • Deduplication: rows deduplicated by (company, country, industry, date).
+  • ML features: industry, country (one-hot), funds_raised (passthrough).
+  • ML target: risk_level (Low / Medium / High).
